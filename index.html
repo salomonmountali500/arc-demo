@@ -266,7 +266,7 @@ function totalPaye(){return contrats.reduce((a,c)=>a+c.paye,0);}
 function totalReste(){return contrats.reduce((a,c)=>a+reste(c),0);}
 function dueSoon(){return contrats.filter(c=>{const d=daysTo(c.echeance);return d>=0&&d<=30;});}
 function overdueUnpaid(){return contrats.filter(c=>daysTo(c.echeance)<0&&reste(c)>0);}
-const titles={dashboard:['Vue d’ensemble','Suivi des contrats, des primes à encaisser et des échéances de renouvellement.'],contrats:['Contrats','Portefeuille fictif : recherche, ajout et suivi des paiements.'],encaissements:['Encaissements','Primes restant à recouvrer et règlements à enregistrer.'],echeances:['Échéances','Renouvellements proches et état de paiement des contrats.'],securite:['Sécurité &amp; données','Principes proposés pour un pilote — à valider avec le service informatique de l’ARC.']};
+const titles={dashboard:['Vue d’ensemble','Suivi des contrats, des primes à encaisser et des échéances de renouvellement.'],contrats:['Contrats','Portefeuille fictif : recherche, ajout et suivi des paiements.'],encaissements:['Encaissements','Primes restant à recouvrer et règlements à enregistrer.'],echeances:['Échéances','Renouvellements proches et état de paiement des contrats.'],securite:['Sécurité & données','Principes proposés pour un pilote — à valider avec le service informatique de l’ARC.']};
 function showView(view){document.querySelectorAll('.view').forEach(v=>v.classList.toggle('active',v.id==='view-'+view));document.querySelectorAll('.nav-btn[data-view]').forEach(b=>b.classList.toggle('active',b.dataset.view===view));const t=titles[view];document.getElementById('pageTitle').textContent=t[0];document.getElementById('pageSub').textContent=t[1];window.scrollTo({top:0,behavior:'smooth'});}
 let toastTimer=null;function showToast(msg){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove('show'),2800);}
 function renderDashboard(){
@@ -311,6 +311,8 @@ function renderAll(){renderDashboard();renderContrats(document.getElementById('c
 function openContractModal(){document.getElementById('contractModal').classList.add('show');setTimeout(()=>document.getElementById('newTitulaire').focus(),50);}
 function closeContractModal(){document.getElementById('contractModal').classList.remove('show');}
 document.getElementById('contractForm').addEventListener('submit',function(e){e.preventDefault(); const t=document.getElementById('newTitulaire').value.trim(); const b=document.getElementById('newBranche').value; const p=Number(document.getElementById('newPrime').value); const d=document.getElementById('newEcheance').value; if(!t||!p||!d)return; const id='CTR-2026-0'+nextId++; contrats.unshift({id:id,titulaire:t,branche:b,prime:p,paye:0,echeance:d}); closeContractModal(); this.reset(); document.getElementById('newEcheance').value='2027-01-31'; showToast('Démonstration : contrat '+id+' ajouté.'); renderAll();});
+document.querySelectorAll('.nav-btn[data-view]').forEach(b=>b.addEventListener('click',()=>showView(b.dataset.view)));
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeContractModal();});
 renderAll();
 </script>
 </body>
