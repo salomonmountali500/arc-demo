@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ARC — Démo de gestion des contrats | DR Consulting</title>
+<style>
+:root{--navy:#0b2545;--navy2:#133d6c;--teal:#0b8f91;--teal2:#087174;--bg:#f2f6fa;--card:#fff;--line:#dbe6ef;--text:#102a43;--muted:#627d98;--amber:#f59e0b;--amberbg:#fff7e6;--red:#d64545;--redbg:#fff0f0;--green:#18794e;--greenbg:#eaf7ef;--bluebg:#eaf3ff;--blue:#2463eb;--shadow:0 10px 30px rgba(16,42,67,.08);--radius:16px}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;background:var(--bg);color:var(--text);font-size:14px;line-height:1.45}
+button,input,select,textarea{font:inherit}
+.demo-ribbon{position:fixed;z-index:100;top:0;left:0;right:0;height:28px;background:#fff3cd;color:#7a4b00;border-bottom:1px solid #f0d98c;display:flex;align-items:center;justify-content:center;gap:8px;font-size:11px;font-weight:700;letter-spacing:.09em;text-transform:uppercase}
+.demo-ribbon span{display:inline-block}
+.app{display:flex;min-height:100vh;padding-top:28px}
+.sidebar{position:fixed;z-index:50;top:28px;bottom:0;left:0;width:252px;background:linear-gradient(180deg,#0b2545 0%,#071a33 100%);color:#fff;display:flex;flex-direction:column;padding:22px 14px 18px}
+.brand{display:flex;align-items:center;gap:11px;padding:0 8px 20px}
+.logo{width:42px;height:42px;border-radius:12px;background:#fff;color:var(--navy);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:15px;letter-spacing:-.04em;flex:none}
+.brand strong{display:block;font-size:15px;letter-spacing:.01em}
+.brand small{display:block;color:#b9cbe0;font-size:11px;margin-top:1px}
+.facility{margin:0 6px 20px;padding:12px 12px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.06);border-radius:14px;display:flex;gap:10px;align-items:flex-start}
+.facility .dot{width:9px;height:9px;border-radius:50%;background:#3dd6c6;box-shadow:0 0 0 4px rgba(61,214,198,.13);margin-top:4px;flex:none}
+.facility strong{display:block;font-size:12px;line-height:1.25}
+.facility small{display:block;color:#aebfd4;font-size:10.5px;margin-top:2px}
+nav{display:flex;flex-direction:column;gap:4px}
+.nav-label{font-size:10px;text-transform:uppercase;letter-spacing:.14em;color:#88a1bd;padding:8px 10px 4px}
+.nav-btn{appearance:none;border:0;background:transparent;color:#c5d3e2;display:flex;align-items:center;gap:10px;width:100%;text-align:left;padding:10px 11px;border-radius:10px;cursor:pointer;font-weight:600;font-size:13px;transition:all .15s ease}
+.nav-btn svg{width:17px;height:17px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;opacity:.88;flex:none}
+.nav-btn:hover{background:rgba(255,255,255,.08);color:#fff}
+.nav-btn.active{background:#fff;color:var(--navy);box-shadow:0 3px 10px rgba(0,0,0,.18)}
+.nav-btn .count{margin-left:auto;font-size:10px;border-radius:99px;padding:1px 7px;background:rgba(255,255,255,.14);color:#fff}
+.nav-btn.active .count{background:#e7f4f5;color:var(--teal2)}
+.side-footer{margin-top:auto;padding:16px 8px 0;border-top:1px solid rgba(255,255,255,.12);color:#b7c8dc;font-size:11px}
+.side-footer strong{color:#fff;display:block;font-size:12px;margin-bottom:2px}
+.main{margin-left:252px;width:calc(100% - 252px);min-width:0;padding:26px 32px 50px}
+.topbar{display:flex;justify-content:space-between;gap:18px;align-items:flex-start;margin-bottom:24px}
+.eyebrow{font-size:11px;text-transform:uppercase;letter-spacing:.12em;color:var(--teal2);font-weight:800;margin-bottom:4px}
+h1{margin:0;font-size:26px;line-height:1.15;letter-spacing:-.025em;color:var(--navy)}
+.sub{margin:5px 0 0;color:var(--muted);font-size:13px}
+.top-meta{display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:flex-end}
+.chip{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--line);background:#fff;border-radius:999px;padding:8px 12px;color:#39536c;font-weight:600;font-size:12px;white-space:nowrap}
+.chip .live{width:7px;height:7px;border-radius:50%;background:#2cae74}
+.view{display:none;animation:fade .16s ease}
+.view.active{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(3px)}to{opacity:1;transform:none}}
+.grid{display:grid;gap:16px}
+.cols-4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.cols-3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.cols-2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow)}
+.card-pad{padding:19px 20px}
+.stat{position:relative;overflow:hidden;padding:18px 19px;min-height:118px}
+.stat .label{color:var(--muted);font-size:12px;font-weight:700;margin-bottom:8px}
+.stat .value{font-size:27px;font-weight:800;letter-spacing:-.03em;line-height:1.1;color:var(--navy)}
+.stat .unit{font-size:13px;font-weight:600;color:var(--muted);margin-left:3px}
+.stat .note{margin-top:8px;font-size:11.5px;color:var(--muted);display:flex;align-items:center;gap:5px}
+.stat .accent{position:absolute;right:-10px;top:-8px;width:84px;height:84px;border-radius:50%;opacity:.1}
+.accent-teal{background:var(--teal)}.accent-amber{background:var(--amber)}.accent-blue{background:var(--blue)}.accent-red{background:var(--red)}
+.up{color:var(--green);font-weight:700}.warn{color:#b45309;font-weight:700}.bad{color:var(--red);font-weight:700}
+.section-grid{display:grid;grid-template-columns:1.45fr .85fr;gap:16px;margin-top:16px}
+.section-title{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;margin-bottom:14px}
+.section-title h2{margin:0;font-size:16px;color:var(--navy);letter-spacing:-.01em}
+.section-title p{margin:3px 0 0;color:var(--muted);font-size:12px}
+.legend{display:flex;gap:12px;flex-wrap:wrap;font-size:11px;color:var(--muted)}
+.legend i{width:8px;height:8px;display:inline-block;border-radius:2px;margin-right:4px}
+.bars{display:flex;align-items:flex-end;gap:10px;height:182px;padding:10px 4px 0;border-bottom:1px solid var(--line)}
+.bar-wrap{height:100%;flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:6px;min-width:20px}
+.bar{width:100%;max-width:34px;background:linear-gradient(180deg,#27b6b2,#0b8f91);border-radius:6px 6px 2px 2px;min-height:6px}
+.bar.today{background:var(--navy2)}
+.bar-val{font-size:10px;color:var(--muted);font-weight:700}
+.bar-lab{font-size:10px;color:var(--muted);margin-top:4px}
+.agenda{display:flex;flex-direction:column;gap:4px}
+.agenda-row{display:flex;align-items:center;gap:11px;padding:10px 0;border-bottom:1px solid #edf2f7}
+.agenda-row:last-child{border-bottom:0}
+.time{font-size:11px;color:var(--muted);width:42px;flex:none;font-weight:700}
+.agenda-main{flex:1;min-width:0}
+.agenda-main strong{display:block;font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.agenda-main small{display:block;font-size:11px;color:var(--muted)}
+.badge{display:inline-flex;align-items:center;gap:5px;border-radius:999px;padding:4px 8px;font-size:10.5px;font-weight:800;white-space:nowrap}
+.b-green{background:var(--greenbg);color:var(--green)}
+.b-amber{background:var(--amberbg);color:#a05a00}
+.b-blue{background:var(--bluebg);color:#1f55bd}
+.b-red{background:var(--redbg);color:#b02a2a}
+.b-grey{background:#eef2f6;color:#52677d}
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse}
+th{font-size:10px;text-transform:uppercase;letter-spacing:.09em;text-align:left;color:#7890a6;font-weight:800;padding:0 12px 10px;white-space:nowrap}
+td{padding:12px;border-top:1px solid #eaf0f5;font-size:12.5px;vertical-align:middle}
+tbody tr:hover{background:#f9fbfd}
+.person{display:flex;align-items:center;gap:9px}
+.avatar{width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:10px;color:#fff;flex:none}
+.av-teal{background:#0b8f91}.av-blue{background:#3b6fc4}.av-purple{background:#7560b8}.av-amber{background:#cc8a25}.av-rose{background:#b95570}.av-navy{background:#24496f}
+.muted{color:var(--muted)}
+.small{font-size:11px}
+.right{text-align:right}
+.toolbar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.search{position:relative;min-width:250px;max-width:420px;flex:1}
+.search input{width:100%;border:1px solid var(--line);border-radius:10px;padding:10px 12px 10px 35px;background:#fff;outline:none}
+.search input:focus{border-color:#7abfc0;box-shadow:0 0 0 3px rgba(11,143,145,.12)}
+.search svg{position:absolute;left:11px;top:50%;transform:translateY(-50%);width:16px;height:16px;stroke:#8196aa;fill:none;stroke-width:2}
+.btn{appearance:none;cursor:pointer;border-radius:9px;border:1px solid var(--line);background:#fff;color:var(--navy);font-weight:700;font-size:12px;padding:9px 13px;display:inline-flex;align-items:center;gap:7px;transition:.15s ease}
+.btn:hover{box-shadow:0 3px 10px rgba(16,42,67,.09);transform:translateY(-1px)}
+.btn.primary{background:var(--teal);border-color:var(--teal);color:#fff}
+.btn.primary:hover{background:var(--teal2)}
+.btn.tiny{padding:6px 9px;font-size:11px;border-radius:7px}
+.btn.ghost{background:transparent}
+.btn:disabled{opacity:.45;cursor:not-allowed;transform:none;box-shadow:none}
+.link-btn{border:0;background:none;color:var(--teal2);font-weight:800;cursor:pointer;padding:0;font-size:12px}
+.link-btn:hover{text-decoration:underline}
+.report-layout{display:grid;grid-template-columns:330px 1fr;gap:16px}
+.report-list{padding:8px}
+.report-item{display:block;width:100%;text-align:left;border:0;background:transparent;border-radius:11px;padding:12px;cursor:pointer}
+.report-item:hover{background:#f4f8fb}.report-item.active{background:#eaf5f5}
+.report-item strong{display:block;font-size:12.5px;margin-bottom:3px}
+.report-item small{display:block;color:var(--muted);font-size:11px}
+.report-panel{padding:20px}
+.report-panel h3{margin:0 0 4px;font-size:17px;color:var(--navy)}
+.report-meta{color:var(--muted);font-size:12px;margin-bottom:14px}
+.field-label{display:block;font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:#6b8298;font-weight:800;margin:14px 0 6px}
+textarea{width:100%;min-height:180px;border:1px solid var(--line);border-radius:11px;padding:12px 13px;resize:vertical;outline:none;line-height:1.55;background:#fff}
+textarea:focus{border-color:#7abfc0;box-shadow:0 0 0 3px rgba(11,143,145,.12)}
+.report-footer{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:10px;flex-wrap:wrap}
+.modal{display:none;position:fixed;z-index:200;inset:0;background:rgba(5,20,36,.5);align-items:center;justify-content:center;padding:20px}
+.modal.show{display:flex}
+.modal-card{background:#fff;border-radius:18px;width:min(540px,100%);padding:22px;box-shadow:0 25px 70px rgba(0,0,0,.25)}
+.modal-head{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:15px}
+.modal-head h3{margin:0;color:var(--navy);font-size:18px}
+.modal-close{border:0;background:#f0f4f8;width:30px;height:30px;border-radius:50%;cursor:pointer;font-size:17px;color:#486279}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.form-grid .full{grid-column:1/-1}
+.form-field label{display:block;font-size:11px;font-weight:800;color:#5d7488;margin-bottom:5px}
+.form-field input,.form-field select{width:100%;border:1px solid var(--line);border-radius:9px;padding:9px 10px;background:#fff;outline:none}
+.modal-actions{display:flex;justify-content:flex-end;gap:9px;margin-top:18px}
+.security-hero{background:linear-gradient(135deg,#0b2545 0%,#124572 100%);color:#fff;border-radius:18px;padding:24px 26px;margin-bottom:16px;display:flex;justify-content:space-between;gap:20px;align-items:center}
+.security-hero h2{margin:0 0 7px;font-size:21px;letter-spacing:-.02em}
+.security-hero p{margin:0;color:#c2d4e6;max-width:700px;font-size:12.5px;line-height:1.55}
+.shield-big{width:64px;height:64px;border-radius:18px;background:rgba(255,255,255,.1);display:flex;align-items:center;justify-content:center;flex:none}
+.shield-big svg{width:35px;height:35px;stroke:#7ee3d9;fill:none;stroke-width:1.7}
+.sec-card{padding:19px 20px;border-radius:15px;background:#fff;border:1px solid var(--line);box-shadow:var(--shadow);min-height:150px}
+.sec-icon{width:36px;height:36px;border-radius:10px;background:#e8f5f5;display:flex;align-items:center;justify-content:center;margin-bottom:11px}
+.sec-icon svg{width:20px;height:20px;stroke:var(--teal2);fill:none;stroke-width:1.8}
+.sec-card h3{margin:0 0 6px;font-size:14px;color:var(--navy)}
+.sec-card p{margin:0;color:#557086;font-size:12px;line-height:1.55}
+.sec-foot{margin-top:16px;padding:15px 18px;border-radius:13px;background:#fff8e7;border:1px solid #f1dfad;color:#6c4a12;font-size:12px;display:flex;gap:10px;align-items:flex-start}
+.sec-foot strong{color:#5b3d07}
+.permissions{padding:19px 20px;margin-top:16px}
+.perm-head{display:flex;justify-content:space-between;gap:15px;align-items:flex-start;margin-bottom:14px}
+.perm-head h3{margin:0;color:var(--navy);font-size:15px}
+.perm-head p{margin:3px 0 0;color:var(--muted);font-size:12px}
+.perm-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:9px}
+.perm{border:1px solid var(--line);border-radius:11px;padding:11px;background:#fbfdff}
+.perm strong{display:block;font-size:11.5px;margin-bottom:4px;color:var(--navy)}
+.perm small{display:block;color:var(--muted);font-size:10.5px;line-height:1.45}
+.inline-note{display:flex;align-items:center;gap:8px;font-size:11px;color:var(--muted);margin-top:12px}
+.inline-note svg{width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:1.8;flex:none}
+.toast{position:fixed;z-index:300;bottom:26px;left:50%;transform:translate(-50%,20px);background:#0b2545;color:#fff;padding:11px 16px;border-radius:10px;font-size:12px;font-weight:600;box-shadow:0 10px 30px rgba(0,0,0,.25);opacity:0;pointer-events:none;transition:.2s ease;max-width:calc(100vw - 40px);text-align:center}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+.kv{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid #edf2f7;font-size:12px}.kv:last-child{border-bottom:0}.kv span:first-child{color:var(--muted)}.kv span:last-child{font-weight:700;color:var(--navy)}
+@media(max-width:1100px){.cols-4{grid-template-columns:repeat(2,minmax(0,1fr))}.section-grid{grid-template-columns:1fr}.perm-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:850px){.sidebar{position:static;width:100%;height:auto;min-height:0;padding:14px 12px 10px;border-radius:0}.app{display:block;padding-top:28px}.main{margin-left:0;width:100%;padding:19px 14px 42px}.brand{padding-bottom:12px}.facility{display:none}nav{flex-direction:row;overflow-x:auto;padding-bottom:4px;gap:5px}.nav-label{display:none}.nav-btn{flex:none;width:auto;padding:8px 10px;font-size:12px}.nav-btn .count{display:none}.side-footer{display:none}.topbar{display:block}.top-meta{justify-content:flex-start;margin-top:13px}.report-layout{grid-template-columns:1fr}.cols-3{grid-template-columns:1fr}.cols-2{grid-template-columns:1fr}.form-grid{grid-template-columns:1fr}.security-hero{display:block}.shield-big{margin-bottom:14px}.perm-grid{grid-template-columns:1fr 1fr}.toolbar{align-items:stretch}.search{max-width:none;width:100%}}
+@media(max-width:520px){.cols-4{grid-template-columns:1fr}.perm-grid{grid-template-columns:1fr}.stat{min-height:96px}.value{font-size:24px}}
+@media print{.demo-ribbon{position:static}.sidebar{display:none}.main{margin:0;width:100%;padding:20px}.view{display:block!important;page-break-after:always}}
+
+.toolbar select{border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:#fff;color:var(--text);font:inherit}
+.note-box{margin-top:14px;padding:12px 14px;border:1px solid #f0d98c;background:#fff8e6;border-radius:12px;color:#6b4e0a;font-size:12px;line-height:1.5}
+.mini-progress{height:7px;border-radius:99px;background:#e8f0f7;overflow:hidden;margin:4px 0 12px}
+.mini-progress > span{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#0b8f91,#27b6b2)}
+.days-chip{display:inline-flex;align-items:center;justify-content:center;min-width:68px;padding:5px 8px;border-radius:999px;font-size:11px;font-weight:800;background:#eef5fb;color:#294b6b}
+.days-chip.soon{background:#fff4df;color:#a35a00}.days-chip.late{background:#fff0f0;color:#b62b2b}.days-chip.ok{background:#eaf7ef;color:#18794e}
+</style>
+</head>
+<body>
+<div class="demo-ribbon"><span>Démonstration</span><span>•</span><span>données fictives</span><span>•</span><span>maquette non connectée à des données réelles</span></div>
+<div class="app">
+<aside class="sidebar">
+  <div class="brand"><div class="logo">DR</div><div><strong>DR Consulting</strong><small>Applications de gestion sur mesure</small></div></div>
+  <div class="facility"><span class="dot"></span><div><strong>ARC · Démo</strong><small>Assurances &amp; Réassurance du Congo</small></div></div>
+  <nav id="nav">
+    <div class="nav-label">Pilotage</div>
+    <button class="nav-btn active" data-view="dashboard"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>Vue d’ensemble</button>
+    <div class="nav-label">Gestion des contrats</div>
+    <button class="nav-btn" data-view="contrats"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h6"/></svg>Contrats <span class="count" id="navContractCount">0</span></button>
+    <button class="nav-btn" data-view="encaissements"><svg viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20M6 15h4"/></svg>Encaissements <span class="count" id="navDueCount">0</span></button>
+    <button class="nav-btn" data-view="echeances"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>Échéances <span class="count" id="navDeadlineCount">0</span></button>
+    <div class="nav-label">Suite envisagée</div>
+    <button class="nav-btn" onclick="showToast('Le module Sinistres sera cadré après validation du premier pilote.')"><svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M9 12l2 2 4-4"/></svg>Sinistres <span class="count">phase 2</span></button>
+    <div class="nav-label">Confiance</div>
+    <button class="nav-btn" data-view="securite"><svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M9 12l2 2 4-4"/></svg>Sécurité &amp; données</button>
+  </nav>
+  <div class="side-footer"><strong>Salomon Mountali</strong>DR Consulting · Démonstration<br>+242 06 872 42 25</div>
+</aside>
+<main class="main">
+  <div class="topbar">
+    <div><div class="eyebrow">Démonstrateur de gestion · ARC</div><h1 id="pageTitle">Vue d’ensemble</h1><p class="sub" id="pageSub">Suivi des contrats, des primes à encaisser et des échéances de renouvellement.</p></div>
+    <div class="top-meta"><span class="chip"><span class="live"></span>Mode démonstration</span><span class="chip">Mardi 29 décembre 2026</span></div>
+  </div>
+
+  <section class="view active" id="view-dashboard">
+    <div class="grid cols-4" id="statsGrid"></div>
+    <div class="section-grid">
+      <div class="card card-pad"><div class="section-title"><div><h2>Encaissements des six derniers mois</h2><p>Montants fictifs, en millions de FCFA</p></div><div class="legend"><span><i style="background:#27b6b2"></i>Encaissements</span><span><i style="background:#133d6c"></i>Mois en cours</span></div></div><div class="bars" id="bars"></div><div id="barsLabels" class="grid" style="grid-template-columns:repeat(6,1fr);gap:10px;text-align:center"></div></div>
+      <div class="card card-pad"><div class="section-title"><div><h2>À traiter maintenant</h2><p>Priorités opérationnelles du jour</p></div></div><div id="agenda"></div><div style="margin-top:14px"><button class="btn" onclick="showView('echeances')">Voir toutes les échéances →</button></div></div>
+    </div>
+    <div class="section-grid">
+      <div class="card card-pad"><div class="section-title"><div><h2>Contrats à échéance proche</h2><p>Renouvellements à préparer dans les 30 prochains jours</p></div><button class="link-btn" onclick="showView('echeances')">Tout voir</button></div><div class="table-wrap"><table><thead><tr><th>Échéance</th><th>Contrat</th><th>Titulaire</th><th>Prime</th><th>Reste dû</th><th>Statut</th></tr></thead><tbody id="dueBody"></tbody></table></div></div>
+      <div class="card card-pad"><div class="section-title"><div><h2>Répartition par branche</h2><p>Part des primes du portefeuille fictif</p></div></div><div id="branchBreakdown"></div><div class="note-box">Cette démonstration couvre le premier module proposé : <strong>contrats, primes et échéances</strong>. Les sinistres, quittances et commissions seront cadrés après le pilote.</div></div>
+    </div>
+  </section>
+
+  <section class="view" id="view-contrats">
+    <div class="toolbar"><div class="search"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input id="contratSearch" type="search" placeholder="Rechercher un titulaire, un contrat, une branche…" oninput="renderContrats(this.value)"></div><button class="btn primary" onclick="openContractModal()">＋ Nouveau contrat</button></div>
+    <div class="card"><div class="card-pad" style="padding-bottom:0"><div class="section-title"><div><h2>Portefeuille de contrats</h2><p id="contractCountLabel"></p></div><span class="badge b-green">Données fictives</span></div></div><div class="table-wrap"><table><thead><tr><th>N° contrat</th><th>Titulaire</th><th>Branche</th><th>Échéance</th><th>Prime</th><th>Reste dû</th><th>Statut</th><th></th></tr></thead><tbody id="contractsBody"></tbody></table></div></div>
+  </section>
+
+  <section class="view" id="view-encaissements">
+    <div class="grid cols-3" id="paymentStats"></div>
+    <div class="card" style="margin-top:16px"><div class="card-pad" style="padding-bottom:0"><div class="section-title"><div><h2>Primes à encaisser</h2><p>Situations ouvertes, classées par échéance</p></div><span class="badge b-green">FCFA</span></div></div><div class="table-wrap"><table><thead><tr><th>N° contrat</th><th>Titulaire</th><th>Échéance</th><th>Prime</th><th>Déjà payé</th><th>Reste dû</th><th></th></tr></thead><tbody id="paymentsBody"></tbody></table></div></div>
+  </section>
+
+  <section class="view" id="view-echeances">
+    <div class="card"><div class="card-pad" style="padding-bottom:0"><div class="section-title"><div><h2>Échéances et renouvellements</h2><p id="deadlineLabel"></p></div><span class="badge b-amber">30 jours</span></div></div><div class="table-wrap"><table><thead><tr><th>Échéance</th><th>Délai</th><th>N° contrat</th><th>Titulaire</th><th>Branche</th><th>Prime</th><th>État du paiement</th></tr></thead><tbody id="deadlinesBody"></tbody></table></div></div>
+  </section>
+
+  <section class="view" id="view-securite">
+    <div class="security-hero"><div><h2>Ce que la démo ne montre pas</h2><p>Cette page est une démonstration : elle ne contient aucune donnée réelle de l’ARC. Pour un pilote, la sécurité, les accès et les sauvegardes seraient définis avec le service informatique avant toute mise en service.</p></div><div class="shield-big"><svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M9 12l2 2 4-4"/></svg></div></div>
+    <div class="grid cols-3">
+      <div class="sec-card"><div class="sec-icon"><svg viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M19 8v6M22 11h-6"/></svg></div><h3>Comptes nominatifs</h3><p>Chaque utilisateur aurait son propre compte et des droits limités à sa fonction. La démonstration n’utilise aucun mot de passe partagé.</p></div>
+      <div class="sec-card"><div class="sec-icon"><svg viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3M12 14v3"/></svg></div><h3>Chiffrement</h3><p>Pour un déploiement réel : échanges protégés par HTTPS/TLS et données sensibles chiffrées au repos. Cette maquette ne stocke rien.</p></div>
+      <div class="sec-card"><div class="sec-icon"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h6"/></svg></div><h3>Journal des actions</h3><p>Chaque création, modification ou validation serait horodatée et attribuée à un utilisateur, pour pouvoir retracer une anomalie.</p></div>
+      <div class="sec-card"><div class="sec-icon"><svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg></div><h3>Sauvegardes</h3><p>La fréquence, la durée de conservation et le test de restauration seraient arrêtés avec l’ARC avant la mise en service.</p></div>
+      <div class="sec-card"><div class="sec-icon"><svg viewBox="0 0 24 24"><path d="M4 4h16v16H4z"/><path d="M4 9h16M9 20V9"/></svg></div><h3>Hébergement</h3><p>L’hébergement serait choisi avec le service informatique : base dans l’Union européenne ou infrastructure validée par l’ARC.</p></div>
+      <div class="sec-card"><div class="sec-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 8v5M12 17h.01"/></svg></div><h3>Cadre clair</h3><p>Aucune certification ni conformité réglementaire n’est revendiquée sans vérification préalable. Les engagements seraient écrits dans l’offre.</p></div>
+    </div>
+    <div class="sec-foot"><svg viewBox="0 0 24 24" style="width:18px;height:18px;stroke:#8a650f;fill:none;stroke-width:1.8;flex:none"><circle cx="12" cy="12" r="10"/><path d="M12 8v5M12 17h.01"/></svg><div><strong>À retenir :</strong> cette maquette est une démonstration commerciale. Elle ne remplace pas un cahier des charges ni une analyse de sécurité validée par l’ARC.</div></div>
+  </section>
+</main>
+</div>
+<div class="modal" id="contractModal"><div class="modal-card"><div class="modal-head"><div><h3>Nouveau contrat</h3><small class="muted">Démonstration : le contrat reste dans ce navigateur.</small></div><button class="modal-close" onclick="closeContractModal()">×</button></div><form id="contractForm"><div class="form-grid"><div class="form-field"><label>Titulaire</label><input required id="newTitulaire" placeholder="Ex. Société Exemple"></div><div class="form-field"><label>Branche</label><select id="newBranche"><option>Auto</option><option>Santé</option><option>Transport</option><option>Incendie &amp; biens</option><option>Responsabilité civile</option><option>Multirisque</option><option>Récoltes</option></select></div><div class="form-field"><label>Prime (FCFA)</label><input required id="newPrime" type="number" min="1" placeholder="2500000"></div><div class="form-field"><label>Échéance</label><input required id="newEcheance" type="date" value="2027-01-31"></div></div><div class="modal-actions"><button type="button" class="btn" onclick="closeContractModal()">Annuler</button><button type="submit" class="btn primary">Enregistrer le contrat</button></div></form></div></div>
+<div class="toast" id="toast"></div>
+<script>
+const REF_DATE = new Date('2026-12-29T00:00:00');
+const BRANCH_COLORS = ['#0b8f91','#2463eb','#f59e0b','#d64545','#7c3aed','#18794e','#64748b'];
+let contrats = [
+ {id:'CTR-2026-0148',titulaire:'Société Alpha Conseil',branche:'Auto',prime:4200000,paye:4200000,echeance:'2027-01-12'},
+ {id:'CTR-2026-0151',titulaire:'Clinique Océan',branche:'Santé',prime:6800000,paye:5100000,echeance:'2027-01-25'},
+ {id:'CTR-2026-0157',titulaire:'Transports Kongo',branche:'Transport',prime:5500000,paye:5500000,echeance:'2027-02-03'},
+ {id:'CTR-2026-0160',titulaire:'Ets Lumière du Plateau',branche:'Incendie & biens',prime:3100000,paye:1200000,echeance:'2026-12-31'},
+ {id:'CTR-2026-0163',titulaire:'BTP Mvoula',branche:'Responsabilité civile',prime:3950000,paye:3950000,echeance:'2027-01-08'},
+ {id:'CTR-2026-0168',titulaire:'Pharmacie du Marché',branche:'Santé',prime:1250000,paye:0,echeance:'2027-01-20'},
+ {id:'CTR-2026-0172',titulaire:'Hôtel Riviera',branche:'Multirisque',prime:4800000,paye:3000000,echeance:'2027-01-15'},
+ {id:'CTR-2026-0176',titulaire:'Établissements Nkodia',branche:'Auto',prime:2650000,paye:2650000,echeance:'2027-02-18'},
+ {id:'CTR-2026-0180',titulaire:'Agro Plus Congo',branche:'Récoltes',prime:1950000,paye:900000,echeance:'2027-01-05'},
+ {id:'CTR-2026-0184',titulaire:'Cabinet Mboungou',branche:'Responsabilité civile',prime:2300000,paye:2300000,echeance:'2027-02-25'}
+];
+let nextId = 185;
+function esc(v){return String(v).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');}
+function fmt(n){return new Intl.NumberFormat('fr-FR').format(Math.round(n)).replace(/\u202f|\u00a0/g,' ');}
+function money(n){return fmt(n)+' FCFA';}
+function shortMoney(n){if(n>=1000000){return (n/1000000).toFixed(1).replace('.',',')+' M';}return fmt(n);}
+function daysTo(dateStr){return Math.ceil((new Date(dateStr+'T00:00:00')-REF_DATE)/86400000);}
+function dateFR(dateStr){const d=new Date(dateStr+'T00:00:00');return d.toLocaleDateString('fr-FR',{day:'2-digit',month:'short',year:'numeric'});}
+function reste(c){return Math.max(0,c.prime-c.paye);}
+function paiementBadge(c){const r=reste(c), d=daysTo(c.echeance); if(r<=0)return '<span class="badge b-green">Soldé</span>'; if(d<0)return '<span class="badge b-red">Échu</span>'; if(c.paye>0)return '<span class="badge b-amber">Partiel</span>'; return '<span class="badge b-blue">À encaisser</span>';}
+function totalPrime(){return contrats.reduce((a,c)=>a+c.prime,0);}
+function totalPaye(){return contrats.reduce((a,c)=>a+c.paye,0);}
+function totalReste(){return contrats.reduce((a,c)=>a+reste(c),0);}
+function dueSoon(){return contrats.filter(c=>{const d=daysTo(c.echeance);return d>=0&&d<=30;});}
+function overdueUnpaid(){return contrats.filter(c=>daysTo(c.echeance)<0&&reste(c)>0);}
+const titles={dashboard:['Vue d’ensemble','Suivi des contrats, des primes à encaisser et des échéances de renouvellement.'],contrats:['Contrats','Portefeuille fictif : recherche, ajout et suivi des paiements.'],encaissements:['Encaissements','Primes restant à recouvrer et règlements à enregistrer.'],echeances:['Échéances','Renouvellements proches et état de paiement des contrats.'],securite:['Sécurité &amp; données','Principes proposés pour un pilote — à valider avec le service informatique de l’ARC.']};
+function showView(view){document.querySelectorAll('.view').forEach(v=>v.classList.toggle('active',v.id==='view-'+view));document.querySelectorAll('.nav-btn[data-view]').forEach(b=>b.classList.toggle('active',b.dataset.view===view));const t=titles[view];document.getElementById('pageTitle').textContent=t[0];document.getElementById('pageSub').textContent=t[1];window.scrollTo({top:0,behavior:'smooth'});}
+let toastTimer=null;function showToast(msg){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove('show'),2800);}
+function renderDashboard(){
+ const due=dueSoon(), rest=totalReste(), rate=Math.round(totalPaye()/totalPrime()*100);
+ const cards=[
+  {label:'Contrats suivis',value:contrats.length,unit:'',note:'Portefeuille fictif de démonstration',accent:'accent-teal'},
+  {label:'Primes à encaisser',value:shortMoney(rest),unit:'FCFA',note:'sur '+shortMoney(totalPrime())+' FCFA de primes',accent:'accent-amber'},
+  {label:'Échéances sous 30 jours',value:due.length,unit:'contrat'+(due.length>1?'s':''),note:due.filter(c=>daysTo(c.echeance)<=7).length+' dans les 7 prochains jours',accent:'accent-red'},
+  {label:'Taux d’encaissement',value:rate,unit:'%',note:money(totalPaye())+' déjà encaissés',accent:'accent-blue'}
+ ];
+ document.getElementById('statsGrid').innerHTML=cards.map(c=>'<div class="card stat"><div class="accent '+c.accent+'"></div><div class="label">'+c.label+'</div><div class="value">'+c.value+'<span class="unit">'+c.unit+'</span></div><div class="note">'+c.note+'</div></div>').join('');
+ const months=['Juil.','Août','Sep.','Oct.','Nov.','Déc.']; const vals=[18,24,20,31,27,29]; const max=Math.max.apply(null,vals);
+ document.getElementById('bars').innerHTML=vals.map((v,i)=>'<div class="bar-wrap"><span class="bar-val">'+v+'</span><div class="bar '+(i===vals.length-1?'today':'')+'" style="height:'+Math.round(v/max*132)+'px"></div></div>').join('');
+ document.getElementById('barsLabels').innerHTML=months.map(d=>'<div class="bar-lab">'+d+'</div>').join('');
+ const unpaid=contrats.filter(c=>reste(c)>0); const late=overdueUnpaid();
+ const agenda=[];
+ agenda.push({time:'Échéances',title:due.length+' contrats à renouveler sous 30 jours',sub:due.slice(0,3).map(c=>c.titulaire).join(' · '),badge:'<span class="badge b-amber">À préparer</span>',action:"showView('echeances')"});
+ agenda.push({time:'Recouvrement',title:money(rest)+' restant à encaisser',sub:unpaid.length+' contrats avec un solde ouvert',badge:'<span class="badge b-blue">À encaisser</span>',action:"showView('encaissements')"});
+ if(late.length) agenda.push({time:'Alerte',title:late.length+' contrat échu avec un solde dû',sub:late.map(c=>c.titulaire).join(' · '),badge:'<span class="badge b-red">Échu</span>',action:"showView('contrats')"});
+ document.getElementById('agenda').innerHTML=agenda.map(a=>'<div class="agenda-row"><div class="time">'+a.time+'</div><div class="agenda-main"><strong>'+a.title+'</strong><small>'+a.sub+'</small></div><button class="link-btn" onclick="'+a.action+'">'+a.badge+'</button></div>').join('');
+ const near=contrats.slice().sort((a,b)=>daysTo(a.echeance)-daysTo(b.echeance)).filter(c=>daysTo(c.echeance)<=30).slice(0,5);
+ document.getElementById('dueBody').innerHTML=near.map(c=>'<tr><td><strong>'+dateFR(c.echeance)+'</strong></td><td>'+c.id+'</td><td>'+esc(c.titulaire)+'</td><td>'+money(c.prime)+'</td><td>'+money(reste(c))+'</td><td>'+paiementBadge(c)+'</td></tr>').join('');
+ const groups={}; contrats.forEach(c=>{groups[c.branche]=(groups[c.branche]||0)+c.prime;});
+ const branches=Object.keys(groups).sort((a,b)=>groups[b]-groups[a]); const tp=totalPrime();
+ document.getElementById('branchBreakdown').innerHTML=branches.map((b,i)=>'<div class="kv"><span>'+esc(b)+'</span><span>'+Math.round(groups[b]/tp*100)+' %</span></div><div class="mini-progress"><span style="width:'+Math.round(groups[b]/tp*100)+'%;background:'+BRANCH_COLORS[i%BRANCH_COLORS.length]+'"></span></div>').join('');
+ document.getElementById('navContractCount').textContent=contrats.length; document.getElementById('navDueCount').textContent=unpaid.length; document.getElementById('navDeadlineCount').textContent=due.length;
+}
+function renderContrats(q){q=(q||'').toLowerCase(); const list=contrats.filter(c=>!q||[c.id,c.titulaire,c.branche].join(' ').toLowerCase().includes(q));
+ document.getElementById('contractCountLabel').textContent=list.length+' contrat'+(list.length>1?'s':'')+' fictif'+(list.length>1?'s':'')+' · recherche instantanée';
+ document.getElementById('contractsBody').innerHTML=list.length?list.map(c=>{const r=reste(c); let act=r>0?'<button class="btn tiny primary" onclick="encaisser(\''+c.id+'\')">Encaisser</button>':'<span class="muted small">Soldé</span>'; return '<tr><td><strong>'+c.id+'</strong></td><td>'+esc(c.titulaire)+'</td><td>'+esc(c.branche)+'</td><td>'+dateFR(c.echeance)+' <span class="muted small">('+(daysTo(c.echeance)>=0?'dans '+daysTo(c.echeance)+' j':'échu')+')</span></td><td>'+money(c.prime)+'</td><td>'+money(r)+'</td><td>'+paiementBadge(c)+'</td><td>'+act+'</td></tr>';}).join(''):'<tr><td colspan="8" class="muted" style="padding:26px">Aucun contrat ne correspond à votre recherche.</td></tr>';
+}
+function renderEncaissements(){const rest=totalReste(); const unpaid=contrats.filter(c=>reste(c)>0).sort((a,b)=>daysTo(a.echeance)-daysTo(b.echeance));
+ document.getElementById('paymentStats').innerHTML='<div class="card card-pad stat"><div class="accent accent-teal"></div><div class="label">Total primes</div><div class="value" style="font-size:23px">'+money(totalPrime())+'</div><div class="note">Portefeuille fictif complet</div></div><div class="card card-pad stat"><div class="accent accent-blue"></div><div class="label">Déjà encaissé</div><div class="value" style="font-size:23px">'+money(totalPaye())+'</div><div class="note">'+Math.round(totalPaye()/totalPrime()*100)+' % des primes</div></div><div class="card card-pad stat"><div class="accent accent-amber"></div><div class="label">Reste à encaisser</div><div class="value" style="font-size:23px">'+money(rest)+'</div><div class="note">'+unpaid.length+' contrat(s) avec un solde ouvert</div></div>';
+ document.getElementById('paymentsBody').innerHTML=unpaid.length?unpaid.map(c=>'<tr><td><strong>'+c.id+'</strong></td><td>'+esc(c.titulaire)+'</td><td>'+dateFR(c.echeance)+'</td><td>'+money(c.prime)+'</td><td>'+money(c.paye)+'</td><td><strong>'+money(reste(c))+'</strong></td><td><button class="btn tiny primary" onclick="encaisser(\''+c.id+'\')">Encaisser '+shortMoney(reste(c))+'</button></td></tr>').join(''):'<tr><td colspan="7" class="muted" style="padding:26px">Tous les contrats sont soldés.</td></tr>';
+}
+function renderEcheances(){const list=contrats.slice().sort((a,b)=>daysTo(a.echeance)-daysTo(b.echeance)).filter(c=>daysTo(c.echeance)<=30);
+ document.getElementById('deadlineLabel').textContent=list.length+' échéance'+(list.length>1?'s':'')+' dans les 30 jours · données fictives';
+ document.getElementById('deadlinesBody').innerHTML=list.map(c=>{const d=daysTo(c.echeance); const cls=d<0?'late':(d<=7?'soon':'ok'); const lab=d<0?'Échu':('D+'+d+' j'); return '<tr><td><strong>'+dateFR(c.echeance)+'</strong></td><td><span class="days-chip '+cls+'">'+lab+'</span></td><td>'+c.id+'</td><td>'+esc(c.titulaire)+'</td><td>'+esc(c.branche)+'</td><td>'+money(c.prime)+'</td><td>'+paiementBadge(c)+'</td></tr>';}).join('');
+}
+function encaisser(id){const c=contrats.find(x=>x.id===id); if(!c||reste(c)<=0)return; const r=reste(c); c.paye=c.prime; showToast('Démonstration : '+money(r)+' encaissés sur '+c.id+'.'); renderAll();}
+function renderAll(){renderDashboard();renderContrats(document.getElementById('contratSearch').value);renderEncaissements();renderEcheances();}
+function openContractModal(){document.getElementById('contractModal').classList.add('show');setTimeout(()=>document.getElementById('newTitulaire').focus(),50);}
+function closeContractModal(){document.getElementById('contractModal').classList.remove('show');}
+document.getElementById('contractForm').addEventListener('submit',function(e){e.preventDefault(); const t=document.getElementById('newTitulaire').value.trim(); const b=document.getElementById('newBranche').value; const p=Number(document.getElementById('newPrime').value); const d=document.getElementById('newEcheance').value; if(!t||!p||!d)return; const id='CTR-2026-0'+nextId++; contrats.unshift({id:id,titulaire:t,branche:b,prime:p,paye:0,echeance:d}); closeContractModal(); this.reset(); document.getElementById('newEcheance').value='2027-01-31'; showToast('Démonstration : contrat '+id+' ajouté.'); renderAll();});
+renderAll();
+</script>
+</body>
+</html>
